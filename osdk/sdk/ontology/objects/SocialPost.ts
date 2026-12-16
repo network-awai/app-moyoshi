@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Gathering } from './Gathering.js';
+import type { MeshNode } from './MeshNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,39 @@ import type {
 
 export namespace SocialPost {
   export type PropertyKeys =
-    | 'charterCompliant'
-    | 'contentHash'
+    | 'canonicalTargetId'
+    | 'contentDigest'
     | 'createdAt'
     | 'egressPermitted'
-    | 'engagementOptimized'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isArchived'
+    | 'ontologyVerificationState'
     | 'publishedAt'
-    | 'stateMachineState'
+    | 'reachCount'
+    | 'repositoryAnchorId'
+    | 'stateMachinePhase'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatherings: Gathering.ObjectSet;
+    readonly meshNode: $SingleLinkAccessor<MeshNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CharterCompliant'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly charterCompliant: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContentHash'
+     *   display name: 'ContentDigest'
      */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly contentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,12 +62,6 @@ export namespace SocialPost {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EngagementOptimized'
-     */
-    readonly engagementOptimized: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +83,39 @@ export namespace SocialPost {
     /**
      *   property status: active
      *
+     *   display name: 'IsArchived'
+     */
+    readonly isArchived: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StateMachineState'
+     *   display name: 'ReachCount'
      */
-    readonly stateMachineState: $PropType['string'] | undefined;
+    readonly reachCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StateMachinePhase'
+     */
+    readonly stateMachinePhase: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +158,8 @@ export interface SocialPost extends $ObjectTypeDefinition {
     strictProps: SocialPost.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SocialPost';
-    description: 'A state-machine-governed social post artifact produced by the moyoshi actor, subject to charter constraints.';
-    displayName: 'Social Post (社交)';
+    description: 'A content-addressed social post published through the moyoshi actor, tracked through its state machine for lifecycle governance.';
+    displayName: 'Social Post';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +167,13 @@ export interface SocialPost extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatherings: $ObjectMetadata.Link<Gathering, true>;
+      meshNode: $ObjectMetadata.Link<MeshNode, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,15 @@ export interface SocialPost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CharterCompliant'
+       *   display name: 'CanonicalTargetId'
        */
-      charterCompliant: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContentHash'
+       *   display name: 'ContentDigest'
        */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +203,6 @@ export interface SocialPost extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EngagementOptimized'
-       */
-      engagementOptimized: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +224,39 @@ export interface SocialPost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsArchived'
+       */
+      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StateMachineState'
+       *   display name: 'ReachCount'
        */
-      stateMachineState: $PropertyDef<'string', 'nullable', 'single'>;
+      reachCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StateMachinePhase'
+       */
+      stateMachinePhase: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

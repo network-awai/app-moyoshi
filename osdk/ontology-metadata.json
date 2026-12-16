@@ -2,7 +2,7 @@
   "actionTypes": {
     "mint-kizuna-tie": {
       "apiName": "mint-kizuna-tie",
-      "description": "Mints a validated social-capital tie between two participants, requiring consent-bound evidence and fragility-in baseline from kizuna ingest.",
+      "description": "Mints a validated social-capital tie between two mesh nodes through the kizuna ingest pipeline, computing fragility-in and settlement-baseline.",
       "displayName": "Mint Kizuna Tie",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -65,13 +74,13 @@
             }
           }
         },
-        "fragilityIndex": {
+        "fragilityScore": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "FragilityIndex",
-          "required": false,
+          "displayName": "FragilityScore",
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -109,48 +118,48 @@
             }
           }
         },
-        "isConsentBound": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsConsentBound",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "participantAid": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ParticipantAid",
-          "required": true,
-          "typeClasses": []
-        },
-        "participantBid": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ParticipantBid",
-          "required": true,
-          "typeClasses": []
-        },
-        "settledAt": {
+        "mintedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "SettledAt",
+          "displayName": "MintedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "socialCapitalAmount": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settlementBaseline": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "SocialCapitalAmount",
+          "displayName": "SettlementBaseline",
           "required": true,
           "typeClasses": []
         },
@@ -178,7 +187,7 @@
     },
     "propose-gathering": {
       "apiName": "propose-gathering",
-      "description": "Creates a new gathering proposal, sealed against engagement-optimization drift and requiring openness and sybil-resistance metadata.",
+      "description": "Creates a new gathering proposal with openness, accessibility, and sybil-resistance metadata for convener review.",
       "displayName": "Propose Gathering",
       "operations": [
         {
@@ -193,6 +202,15 @@
           },
           "description": "",
           "displayName": "AccessibilityNotes",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -285,40 +303,58 @@
             }
           }
         },
-        "heldAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "HeldAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "isSybilResistant": {
+        "isConfirmed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsSybilResistant",
+          "displayName": "IsConfirmed",
           "required": false,
           "typeClasses": []
         },
-        "opennessScore": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "OpennessScore",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "proposedAt": {
+        "opennessLevel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OpennessLevel",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "scheduledAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ProposedAt",
+          "displayName": "ScheduledAt",
           "required": true,
+          "typeClasses": []
+        },
+        "sybilResistanceScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SybilResistanceScore",
+          "required": false,
           "typeClasses": []
         },
         "title": {
@@ -354,7 +390,7 @@
     },
     "publish-social-post": {
       "apiName": "publish-social-post",
-      "description": "Transitions a social post through its state machine to published state, enforcing charter compliance and forbidding engagement optimization.",
+      "description": "Publishes a content-addressed social post through the moyoshi actor state machine, tracking reach and lifecycle phase.",
       "displayName": "Publish Social Post",
       "operations": [
         {
@@ -363,21 +399,21 @@
         }
       ],
       "parameters": {
-        "charterCompliant": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "CharterCompliant",
-          "required": false,
-          "typeClasses": []
-        },
-        "contentHash": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentHash",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentDigest",
           "required": true,
           "typeClasses": []
         },
@@ -397,15 +433,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "engagementOptimized": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EngagementOptimized",
-          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -479,6 +506,24 @@
             }
           }
         },
+        "isArchived": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsArchived",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "publishedAt": {
           "dataType": {
             "type": "timestamp"
@@ -488,12 +533,30 @@
           "required": true,
           "typeClasses": []
         },
-        "stateMachineState": {
+        "reachCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ReachCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StateMachineState",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "stateMachinePhase": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StateMachinePhase",
           "required": true,
           "typeClasses": []
         },
@@ -521,7 +584,7 @@
     },
     "register-mesh-node": {
       "apiName": "register-mesh-node",
-      "description": "Registers a new node in the actor mesh with placement zone and tier requirements per the kotoba.app configuration.",
+      "description": "Registers a new participant node in the AWAI human-network mesh with initial consent posture and social-capital balance.",
       "displayName": "Register Mesh Node",
       "operations": [
         {
@@ -530,12 +593,39 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "consentStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConsentStatus",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "displayName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DisplayName",
           "required": true,
           "typeClasses": []
         },
@@ -619,48 +709,39 @@
             }
           }
         },
-        "isOnline": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsOnline",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "lastHeartbeat": {
+        "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastHeartbeat",
+          "displayName": "RegisteredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
-        "nodeLabel": {
+        "socialCapitalBalance": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "NodeLabel",
-          "required": true,
-          "typeClasses": []
-        },
-        "placementZone": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PlacementZone",
-          "required": true,
-          "typeClasses": []
-        },
-        "tier": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Tier",
+          "displayName": "SocialCapitalBalance",
           "required": true,
           "typeClasses": []
         },
@@ -688,7 +769,7 @@
     },
     "revoke-consent-evidence": {
       "apiName": "revoke-consent-evidence",
-      "description": "Revokes a previously granted consent evidence artifact, cascading to invalidate associated kizuna ties.",
+      "description": "Revokes a previously granted consent evidence record, updating the associated mesh node's consent status.",
       "displayName": "Revoke Consent Evidence",
       "operations": [
         {
@@ -697,6 +778,33 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capturedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CapturedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "contentAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentAddress",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -751,15 +859,6 @@
             }
           }
         },
-        "giverId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GiverId",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -795,21 +894,30 @@
             }
           }
         },
-        "grantedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "GrantedAt",
-          "required": true,
-          "typeClasses": []
-        },
         "isRevoked": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "IsRevoked",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -822,13 +930,13 @@
           "required": false,
           "typeClasses": []
         },
-        "scope": {
+        "scopeDescription": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Scope",
-          "required": true,
+          "displayName": "ScopeDescription",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -855,7 +963,7 @@
     },
     "settle-social-capital": {
       "apiName": "settle-social-capital",
-      "description": "Initiates settlement of accumulated social capital within the decay window, producing a content-addressed commit DAG entry.",
+      "description": "Executes a social-capital settlement between mesh nodes, applying decay-window accounting and producing a content-addressed commit DAG digest.",
       "displayName": "Settle Social Capital",
       "operations": [
         {
@@ -864,13 +972,22 @@
         }
       ],
       "parameters": {
-        "commitDagHash": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CommitDagHash",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "commitDagDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CommitDagDigest",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -882,21 +999,12 @@
           "required": true,
           "typeClasses": []
         },
-        "decayWindowEnd": {
+        "decayWindowDays": {
           "dataType": {
-            "type": "timestamp"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "DecayWindowEnd",
-          "required": false,
-          "typeClasses": []
-        },
-        "decayWindowStart": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DecayWindowStart",
+          "displayName": "DecayWindowDays",
           "required": true,
           "typeClasses": []
         },
@@ -980,21 +1088,48 @@
             }
           }
         },
-        "isFinalized": {
+        "isFinal": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsFinalized",
+          "displayName": "IsFinal",
           "required": false,
           "typeClasses": []
         },
-        "settledCapital": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settledAmount": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "SettledCapital",
+          "displayName": "SettledAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "settledAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SettledAt",
           "required": true,
           "typeClasses": []
         },
@@ -1023,117 +1158,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-moyoshi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ConsentEvidence": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,12 +1269,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "kizunaTie",
+          "apiName": "meshNode",
           "cardinality": "ONE",
-          "displayName": "kizunaTie",
+          "displayName": "meshNode",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KizunaTie.kizuna-tie-has-consent-evidence.ConsentEvidence",
-          "objectTypeApiName": "KizunaTie",
+          "linkTypeRid": "ri.MeshNode.mesh-node-has-consent-evidence.ConsentEvidence",
+          "objectTypeApiName": "MeshNode",
           "status": "ACTIVE"
         }
       ],
@@ -1155,8 +1282,8 @@
         "aliases": [],
         "apiName": "ConsentEvidence",
         "datasources": [],
-        "description": "A consent-bound evidence artifact minted by moyoshi, gating social-capital minting and tie validation.",
-        "displayName": "Consent Evidence (同意)",
+        "description": "A content-addressed record of consent evidence bound to a mesh node and a specific action or gathering participation.",
+        "displayName": "Consent Evidence",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1165,6 +1292,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ConsentEvidence.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capturedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CapturedAt",
+            "rid": "ri.ConsentEvidence.capturedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContentAddress",
+            "rid": "ri.ConsentEvidence.contentAddress",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1213,36 +1376,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "giverId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GiverId",
-            "rid": "ri.ConsentEvidence.giverId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.ConsentEvidence.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "grantedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "GrantedAt",
-            "rid": "ri.ConsentEvidence.grantedAt",
             "status": {
               "type": "active"
             },
@@ -1261,6 +1400,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ConsentEvidence.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ConsentEvidence.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "revokedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1273,12 +1436,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scope": {
+          "scopeDescription": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Scope",
-            "rid": "ri.ConsentEvidence.scope",
+            "displayName": "ScopeDescription",
+            "rid": "ri.ConsentEvidence.scopeDescription",
             "status": {
               "type": "active"
             },
@@ -1319,7 +1482,7 @@
     "Gathering": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1328,29 +1491,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "kizunaTies",
+          "apiName": "meshNodes",
           "cardinality": "MANY",
-          "displayName": "kizunaTies",
-          "linkTypeRid": "ri.Gathering.gathering-has-kizuna-tie.KizunaTie",
-          "objectTypeApiName": "KizunaTie",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "meshNode",
-          "cardinality": "ONE",
-          "displayName": "meshNode",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MeshNode.mesh-node-hosts-gathering.Gathering",
+          "displayName": "meshNodes",
+          "linkTypeRid": "ri.Gathering.gathering-has-mesh-node.MeshNode",
           "objectTypeApiName": "MeshNode",
           "status": "ACTIVE"
         },
         {
-          "apiName": "socialPost",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "socialPost",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SocialPost.social-post-references-gathering.Gathering",
-          "objectTypeApiName": "SocialPost",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.moyoshi-convening-to-repository-anchor.Gathering",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.moyoshi-convening-to-canonical-parent.Gathering",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1358,8 +1521,8 @@
         "aliases": [],
         "apiName": "Gathering",
         "datasources": [],
-        "description": "A proposed or held social gathering convened by the moyoshi actor, sealed against engagement-optimization drift.",
-        "displayName": "Gathering (催し)",
+        "description": "A proposed or confirmed social event convened by the moyoshi actor, carrying openness, accessibility, and sybil-resistance metadata.",
+        "displayName": "Gathering",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1374,6 +1537,18 @@
             },
             "displayName": "AccessibilityNotes",
             "rid": "ri.Gathering.accessibilityNotes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Gathering.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1440,48 +1615,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "heldAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "HeldAt",
-            "rid": "ri.Gathering.heldAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isSybilResistant": {
+          "isConfirmed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSybilResistant",
-            "rid": "ri.Gathering.isSybilResistant",
+            "displayName": "IsConfirmed",
+            "rid": "ri.Gathering.isConfirmed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "opennessScore": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "OpennessScore",
-            "rid": "ri.Gathering.opennessScore",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Gathering.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proposedAt": {
+          "opennessLevel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OpennessLevel",
+            "rid": "ri.Gathering.opennessLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Gathering.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scheduledAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ProposedAt",
-            "rid": "ri.Gathering.proposedAt",
+            "displayName": "ScheduledAt",
+            "rid": "ri.Gathering.scheduledAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sybilResistanceScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SybilResistanceScore",
+            "rid": "ri.Gathering.sybilResistanceScore",
             "status": {
               "type": "active"
             },
@@ -1534,7 +1733,7 @@
     "KizunaTie": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1543,28 +1742,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "gathering",
+          "apiName": "meshNode",
           "cardinality": "ONE",
-          "displayName": "gathering",
+          "displayName": "meshNode",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Gathering.gathering-has-kizuna-tie.KizunaTie",
-          "objectTypeApiName": "Gathering",
+          "linkTypeRid": "ri.MeshNode.mesh-node-has-kizuna-tie.KizunaTie",
+          "objectTypeApiName": "MeshNode",
           "status": "ACTIVE"
         },
         {
-          "apiName": "consentEvidences",
+          "apiName": "settlementRecords",
           "cardinality": "MANY",
-          "displayName": "consentEvidences",
-          "linkTypeRid": "ri.KizunaTie.kizuna-tie-has-consent-evidence.ConsentEvidence",
-          "objectTypeApiName": "ConsentEvidence",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "settlementRecord",
-          "cardinality": "ONE",
-          "displayName": "settlementRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SettlementRecord.settlement-record-covers-kizuna-tie.KizunaTie",
+          "displayName": "settlementRecords",
+          "linkTypeRid": "ri.KizunaTie.kizuna-tie-settled-by.SettlementRecord",
           "objectTypeApiName": "SettlementRecord",
           "status": "ACTIVE"
         }
@@ -1573,8 +1763,8 @@
         "aliases": [],
         "apiName": "KizunaTie",
         "datasources": [],
-        "description": "A validated social-capital tie between two participants, denominated in consent-bound evidence minted by the moyoshi actor.",
-        "displayName": "Kizuna Tie (絆)",
+        "description": "A validated social-capital bond between mesh nodes, minted through the kizuna ingest pipeline with fragility-in and settlement-baseline semantics.",
+        "displayName": "Kizuna Tie",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1583,6 +1773,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KizunaTie.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1631,12 +1833,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fragilityIndex": {
+          "fragilityScore": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "FragilityIndex",
-            "rid": "ri.KizunaTie.fragilityIndex",
+            "displayName": "FragilityScore",
+            "rid": "ri.KizunaTie.fragilityScore",
             "status": {
               "type": "active"
             },
@@ -1655,60 +1857,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isConsentBound": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsConsentBound",
-            "rid": "ri.KizunaTie.isConsentBound",
+            "displayName": "IsActive",
+            "rid": "ri.KizunaTie.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "participantAid": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ParticipantAid",
-            "rid": "ri.KizunaTie.participantAid",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "participantBid": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ParticipantBid",
-            "rid": "ri.KizunaTie.participantBid",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "settledAt": {
+          "mintedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SettledAt",
-            "rid": "ri.KizunaTie.settledAt",
+            "displayName": "MintedAt",
+            "rid": "ri.KizunaTie.mintedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "socialCapitalAmount": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KizunaTie.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KizunaTie.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementBaseline": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "SocialCapitalAmount",
-            "rid": "ri.KizunaTie.socialCapitalAmount",
+            "displayName": "SettlementBaseline",
+            "rid": "ri.KizunaTie.settlementBaseline",
             "status": {
               "type": "active"
             },
@@ -1749,7 +1951,7 @@
     "MeshNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1758,11 +1960,36 @@
       },
       "linkTypes": [
         {
-          "apiName": "gatherings",
-          "cardinality": "MANY",
-          "displayName": "gatherings",
-          "linkTypeRid": "ri.MeshNode.mesh-node-hosts-gathering.Gathering",
+          "apiName": "gathering",
+          "cardinality": "ONE",
+          "displayName": "gathering",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.Gathering.gathering-has-mesh-node.MeshNode",
           "objectTypeApiName": "Gathering",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "kizunaTies",
+          "cardinality": "MANY",
+          "displayName": "kizunaTies",
+          "linkTypeRid": "ri.MeshNode.mesh-node-has-kizuna-tie.KizunaTie",
+          "objectTypeApiName": "KizunaTie",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "consentEvidences",
+          "cardinality": "MANY",
+          "displayName": "consentEvidences",
+          "linkTypeRid": "ri.MeshNode.mesh-node-has-consent-evidence.ConsentEvidence",
+          "objectTypeApiName": "ConsentEvidence",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "socialPosts",
+          "cardinality": "MANY",
+          "displayName": "socialPosts",
+          "linkTypeRid": "ri.MeshNode.mesh-node-published-social-post.SocialPost",
+          "objectTypeApiName": "SocialPost",
           "status": "ACTIVE"
         }
       ],
@@ -1770,8 +1997,8 @@
         "aliases": [],
         "apiName": "MeshNode",
         "datasources": [],
-        "description": "A node in the actor mesh representing a connected service or participant endpoint, managed via the mesh method.",
-        "displayName": "Mesh Node (網)",
+        "description": "A registered participant node in the AWAI human-network mesh, tracked for identity, consent posture, and social-capital balance.",
+        "displayName": "Mesh Node",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1780,12 +2007,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MeshNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "consentStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConsentStatus",
+            "rid": "ri.MeshNode.consentStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.MeshNode.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "displayName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DisplayName",
+            "rid": "ri.MeshNode.displayName",
             "status": {
               "type": "active"
             },
@@ -1840,60 +2103,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOnline": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsOnline",
-            "rid": "ri.MeshNode.isOnline",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MeshNode.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHeartbeat": {
+          "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastHeartbeat",
-            "rid": "ri.MeshNode.lastHeartbeat",
+            "displayName": "RegisteredAt",
+            "rid": "ri.MeshNode.registeredAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeLabel": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeLabel",
-            "rid": "ri.MeshNode.nodeLabel",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MeshNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "placementZone": {
+          "socialCapitalBalance": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "PlacementZone",
-            "rid": "ri.MeshNode.placementZone",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "tier": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Tier",
-            "rid": "ri.MeshNode.tier",
+            "displayName": "SocialCapitalBalance",
+            "rid": "ri.MeshNode.socialCapitalBalance",
             "status": {
               "type": "active"
             },
@@ -1934,7 +2185,7 @@
     "SettlementRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1943,10 +2194,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "kizunaTies",
-          "cardinality": "MANY",
-          "displayName": "kizunaTies",
-          "linkTypeRid": "ri.SettlementRecord.settlement-record-covers-kizuna-tie.KizunaTie",
+          "apiName": "kizunaTie",
+          "cardinality": "ONE",
+          "displayName": "kizunaTie",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KizunaTie.kizuna-tie-settled-by.SettlementRecord",
           "objectTypeApiName": "KizunaTie",
           "status": "ACTIVE"
         }
@@ -1955,8 +2207,8 @@
         "aliases": [],
         "apiName": "SettlementRecord",
         "datasources": [],
-        "description": "An immutable record of social-capital settlement within the decay window, forming part of the content-addressed commit DAG.",
-        "displayName": "Settlement Record (精算)",
+        "description": "A record of social-capital settlement between mesh nodes, including decay-window accounting and validated tie contributions.",
+        "displayName": "Settlement Record",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1965,12 +2217,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "commitDagHash": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CommitDagHash",
-            "rid": "ri.SettlementRecord.commitDagHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SettlementRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "commitDagDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CommitDagDigest",
+            "rid": "ri.SettlementRecord.commitDagDigest",
             "status": {
               "type": "active"
             },
@@ -1989,24 +2253,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decayWindowEnd": {
+          "decayWindowDays": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "DecayWindowEnd",
-            "rid": "ri.SettlementRecord.decayWindowEnd",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "decayWindowStart": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DecayWindowStart",
-            "rid": "ri.SettlementRecord.decayWindowStart",
+            "displayName": "DecayWindowDays",
+            "rid": "ri.SettlementRecord.decayWindowDays",
             "status": {
               "type": "active"
             },
@@ -2061,24 +2313,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isFinalized": {
+          "isFinal": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsFinalized",
-            "rid": "ri.SettlementRecord.isFinalized",
+            "displayName": "IsFinal",
+            "rid": "ri.SettlementRecord.isFinal",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "settledCapital": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SettlementRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SettlementRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settledAmount": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "SettledCapital",
-            "rid": "ri.SettlementRecord.settledCapital",
+            "displayName": "SettledAmount",
+            "rid": "ri.SettlementRecord.settledAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settledAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SettledAt",
+            "rid": "ri.SettlementRecord.settledAt",
             "status": {
               "type": "active"
             },
@@ -2119,7 +2407,7 @@
     "SocialPost": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2128,11 +2416,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "gatherings",
-          "cardinality": "MANY",
-          "displayName": "gatherings",
-          "linkTypeRid": "ri.SocialPost.social-post-references-gathering.Gathering",
-          "objectTypeApiName": "Gathering",
+          "apiName": "meshNode",
+          "cardinality": "ONE",
+          "displayName": "meshNode",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MeshNode.mesh-node-published-social-post.SocialPost",
+          "objectTypeApiName": "MeshNode",
           "status": "ACTIVE"
         }
       ],
@@ -2140,8 +2429,8 @@
         "aliases": [],
         "apiName": "SocialPost",
         "datasources": [],
-        "description": "A state-machine-governed social post artifact produced by the moyoshi actor, subject to charter constraints.",
-        "displayName": "Social Post (社交)",
+        "description": "A content-addressed social post published through the moyoshi actor, tracked through its state machine for lifecycle governance.",
+        "displayName": "Social Post",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -2150,24 +2439,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "charterCompliant": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "CharterCompliant",
-            "rid": "ri.SocialPost.charterCompliant",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialPost.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contentHash": {
+          "contentDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContentHash",
-            "rid": "ri.SocialPost.contentHash",
+            "displayName": "ContentDigest",
+            "rid": "ri.SocialPost.contentDigest",
             "status": {
               "type": "active"
             },
@@ -2192,18 +2481,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SocialPost.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "engagementOptimized": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EngagementOptimized",
-            "rid": "ri.SocialPost.engagementOptimized",
             "status": {
               "type": "active"
             },
@@ -2246,6 +2523,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isArchived": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsArchived",
+            "rid": "ri.SocialPost.isArchived",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialPost.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "publishedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2258,12 +2559,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stateMachineState": {
+          "reachCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ReachCount",
+            "rid": "ri.SocialPost.reachCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StateMachineState",
-            "rid": "ri.SocialPost.stateMachineState",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialPost.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stateMachinePhase": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StateMachinePhase",
+            "rid": "ri.SocialPost.stateMachinePhase",
             "status": {
               "type": "active"
             },
@@ -2300,54 +2625,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "moyoshiConveningGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "moyoshiConveningGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.moyoshi-convening-to-repository-anchor.Gathering",
+          "objectTypeApiName": "Gathering",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "moyoshiConveningDomainItems",
+          "cardinality": "MANY",
+          "displayName": "moyoshiConveningDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.moyoshi-convening-to-canonical-parent.Gathering",
+          "objectTypeApiName": "Gathering",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppMoyoshi",
-    "description": "Governed ontology for the moyoshi convening actor that proposes gatherings, records consent-bound social-capital evidence, and settles validated kizuna ties.",
+    "description": "Governed ontology for the moyoshi convening actor that proposes gatherings, mints validated social-capital ties (kizuna), and records consent-bound settlement evidence across the AWAI human-network pl",
     "displayName": "Moyoshi Convening Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-moyoshi-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

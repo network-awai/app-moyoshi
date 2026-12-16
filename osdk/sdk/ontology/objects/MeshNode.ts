@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Gathering } from './Gathering.js';
+import type { KizunaTie } from './KizunaTie.js';
+import type { ConsentEvidence } from './ConsentEvidence.js';
+import type { SocialPost } from './SocialPost.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +20,53 @@ import type {
 
 export namespace MeshNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'consentStatus'
     | 'createdAt'
+    | 'displayName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOnline'
-    | 'lastHeartbeat'
-    | 'nodeLabel'
-    | 'placementZone'
-    | 'tier'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'socialCapitalBalance'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatherings: Gathering.ObjectSet;
+    readonly consentEvidences: ConsentEvidence.ObjectSet;
+    readonly gathering: $SingleLinkAccessor<Gathering>;
+    readonly kizunaTies: KizunaTie.ObjectSet;
+    readonly socialPosts: SocialPost.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConsentStatus'
+     */
+    readonly consentStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DisplayName'
+     */
+    readonly displayName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +94,27 @@ export namespace MeshNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsOnline'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isOnline: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastHeartbeat'
+     *   display name: 'RegisteredAt'
      */
-    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeLabel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly nodeLabel: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlacementZone'
+     *   display name: 'SocialCapitalBalance'
      */
-    readonly placementZone: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Tier'
-     */
-    readonly tier: $PropType['string'] | undefined;
+    readonly socialCapitalBalance: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +157,8 @@ export interface MeshNode extends $ObjectTypeDefinition {
     strictProps: MeshNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MeshNode';
-    description: 'A node in the actor mesh representing a connected service or participant endpoint, managed via the mesh method.';
-    displayName: 'Mesh Node (網)';
+    description: 'A registered participant node in the AWAI human-network mesh, tracked for identity, consent posture, and social-capital balance.';
+    displayName: 'Mesh Node';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +166,16 @@ export interface MeshNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatherings: $ObjectMetadata.Link<Gathering, true>;
+      consentEvidences: $ObjectMetadata.Link<ConsentEvidence, true>;
+      gathering: $ObjectMetadata.Link<Gathering, false>;
+      kizunaTies: $ObjectMetadata.Link<KizunaTie, true>;
+      socialPosts: $ObjectMetadata.Link<SocialPost, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +184,27 @@ export interface MeshNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConsentStatus'
+       */
+      consentStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DisplayName'
+       */
+      displayName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +232,27 @@ export interface MeshNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOnline'
+       *   display name: 'OntologyVerificationState'
        */
-      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastHeartbeat'
+       *   display name: 'RegisteredAt'
        */
-      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeLabel'
+       *   display name: 'RepositoryAnchorId'
        */
-      nodeLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlacementZone'
+       *   display name: 'SocialCapitalBalance'
        */
-      placementZone: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Tier'
-       */
-      tier: $PropertyDef<'string', 'nullable', 'single'>;
+      socialCapitalBalance: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

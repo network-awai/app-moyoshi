@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KizunaTie } from './KizunaTie.js';
+import type { MeshNode } from './MeshNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,45 @@ import type {
 
 export namespace ConsentEvidence {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'capturedAt'
+    | 'contentAddress'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'giverId'
     | 'governanceStatus'
-    | 'grantedAt'
     | 'isRevoked'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'revokedAt'
-    | 'scope'
+    | 'scopeDescription'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly kizunaTie: $SingleLinkAccessor<KizunaTie>;
+    readonly meshNode: $SingleLinkAccessor<MeshNode>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapturedAt'
+     */
+    readonly capturedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentAddress'
+     */
+    readonly contentAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,21 +83,9 @@ export namespace ConsentEvidence {
     /**
      *   property status: active
      *
-     *   display name: 'GiverId'
-     */
-    readonly giverId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GrantedAt'
-     */
-    readonly grantedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +95,27 @@ export namespace ConsentEvidence {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RevokedAt'
      */
     readonly revokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Scope'
+     *   display name: 'ScopeDescription'
      */
-    readonly scope: $PropType['string'] | undefined;
+    readonly scopeDescription: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +158,8 @@ export interface ConsentEvidence extends $ObjectTypeDefinition {
     strictProps: ConsentEvidence.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ConsentEvidence';
-    description: 'A consent-bound evidence artifact minted by moyoshi, gating social-capital minting and tie validation.';
-    displayName: 'Consent Evidence (同意)';
+    description: 'A content-addressed record of consent evidence bound to a mesh node and a specific action or gathering participation.';
+    displayName: 'Consent Evidence';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +167,36 @@ export interface ConsentEvidence extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      kizunaTie: $ObjectMetadata.Link<KizunaTie, false>;
+      meshNode: $ObjectMetadata.Link<MeshNode, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapturedAt'
+       */
+      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentAddress'
+       */
+      contentAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,21 +224,9 @@ export interface ConsentEvidence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GiverId'
-       */
-      giverId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GrantedAt'
-       */
-      grantedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +236,27 @@ export interface ConsentEvidence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RevokedAt'
        */
       revokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Scope'
+       *   display name: 'ScopeDescription'
        */
-      scope: $PropertyDef<'string', 'nullable', 'single'>;
+      scopeDescription: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

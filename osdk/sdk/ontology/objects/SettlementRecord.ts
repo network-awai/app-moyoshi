@@ -17,30 +17,39 @@ import type {
 
 export namespace SettlementRecord {
   export type PropertyKeys =
-    | 'commitDagHash'
+    | 'canonicalTargetId'
+    | 'commitDagDigest'
     | 'createdAt'
-    | 'decayWindowEnd'
-    | 'decayWindowStart'
+    | 'decayWindowDays'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFinalized'
-    | 'settledCapital'
+    | 'isFinal'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'settledAmount'
+    | 'settledAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly kizunaTies: KizunaTie.ObjectSet;
+    readonly kizunaTie: $SingleLinkAccessor<KizunaTie>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CommitDagHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly commitDagHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CommitDagDigest'
+     */
+    readonly commitDagDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +59,9 @@ export namespace SettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DecayWindowEnd'
+     *   display name: 'DecayWindowDays'
      */
-    readonly decayWindowEnd: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DecayWindowStart'
-     */
-    readonly decayWindowStart: $PropType['timestamp'] | undefined;
+    readonly decayWindowDays: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +89,33 @@ export namespace SettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsFinalized'
+     *   display name: 'IsFinal'
      */
-    readonly isFinalized: $PropType['boolean'] | undefined;
+    readonly isFinal: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SettledCapital'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly settledCapital: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettledAmount'
+     */
+    readonly settledAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettledAt'
+     */
+    readonly settledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +158,8 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     strictProps: SettlementRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SettlementRecord';
-    description: 'An immutable record of social-capital settlement within the decay window, forming part of the content-addressed commit DAG.';
-    displayName: 'Settlement Record (精算)';
+    description: 'A record of social-capital settlement between mesh nodes, including decay-window accounting and validated tie contributions.';
+    displayName: 'Settlement Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +167,13 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      kizunaTies: $ObjectMetadata.Link<KizunaTie, true>;
+      kizunaTie: $ObjectMetadata.Link<KizunaTie, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,15 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CommitDagHash'
+       *   display name: 'CanonicalTargetId'
        */
-      commitDagHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CommitDagDigest'
+       */
+      commitDagDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +200,9 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecayWindowEnd'
+       *   display name: 'DecayWindowDays'
        */
-      decayWindowEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecayWindowStart'
-       */
-      decayWindowStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      decayWindowDays: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +230,33 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFinalized'
+       *   display name: 'IsFinal'
        */
-      isFinalized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFinal: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SettledCapital'
+       *   display name: 'OntologyVerificationState'
        */
-      settledCapital: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettledAmount'
+       */
+      settledAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettledAt'
+       */
+      settledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
