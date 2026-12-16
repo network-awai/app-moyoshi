@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-moyoshi")
   (:iri-base "https://itonami.cloud/ns/moyoshi-convening#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :moyoshi-convening/Gathering
     (:extends [:kotoba/Resource])
-    (:implements [:moyoshi-convening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :moyoshi-convening/entityId)
-    (:required [:moyoshi-convening/entityId :moyoshi-convening/title :moyoshi-convening/proposedAt :moyoshi-convening/heldAt :moyoshi-convening/opennessScore :moyoshi-convening/isSybilResistant :moyoshi-convening/accessibilityNotes])
-    (:invariant "No gathering may be proposed without openness and sybil-resistance metadata; engagement optimization is forbidden under the Charter.")
-    (:meaning "Governed convening actor that seals event-designer proposals into consent-bound social-capital evidence"))
+    (:required [:moyoshi-convening/entityId :moyoshi-convening/title :moyoshi-convening/scheduledAt :moyoshi-convening/opennessLevel :moyoshi-convening/accessibilityNotes :moyoshi-convening/sybilResistanceScore :moyoshi-convening/isConfirmed])
+    (:invariant "A KizunaTie must have a non-null validationDigest and isActive must be true for settlement eligibility.")
+    (:meaning "Validated social-capital bond entity"))
 
   (class :moyoshi-convening/KizunaTie
     (:extends [:kotoba/Resource])
-    (:implements [:moyoshi-convening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :moyoshi-convening/entityId)
-    (:required [:moyoshi-convening/entityId :moyoshi-convening/participantAid :moyoshi-convening/participantBid :moyoshi-convening/socialCapitalAmount :moyoshi-convening/fragilityIndex :moyoshi-convening/settledAt :moyoshi-convening/isConsentBound])
-    (:invariant "A kizuna tie cannot be minted without a matching consent evidence artifact and a valid fragility-in baseline.")
-    (:meaning "Validation layer that converts raw kizuna fragility-in signals into denominated social-capital ties"))
-
-  (class :moyoshi-convening/SettlementRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:moyoshi-convening/DomainGovernedArtifact])
-    (:primary-key :moyoshi-convening/entityId)
-    (:required [:moyoshi-convening/entityId :moyoshi-convening/commitDagHash :moyoshi-convening/settledCapital :moyoshi-convening/decayWindowStart :moyoshi-convening/decayWindowEnd :moyoshi-convening/isFinalized])
-    (:invariant "Social capital not settled within the decay window expires; settlement records are immutable once finalized.")
-    (:meaning "Time-bounded settlement mechanism that prevents social-capital hoarding and ensures tie freshness"))
-
-  (class :moyoshi-convening/ConsentEvidence
-    (:extends [:kotoba/Resource])
-    (:implements [:moyoshi-convening/DomainGovernedArtifact])
-    (:primary-key :moyoshi-convening/entityId)
-    (:required [:moyoshi-convening/entityId :moyoshi-convening/giverId :moyoshi-convening/grantedAt :moyoshi-convening/scope :moyoshi-convening/isRevoked :moyoshi-convening/revokedAt])
-    (:invariant "Every settlement record and kizuna tie mint must be anchored to a unique content-addressed hash in the commit DAG.")
-    (:meaning "Content-addressed commit DAG that provides tamper-evident provenance for all settlement and minting operations"))
+    (:required [:moyoshi-convening/entityId :moyoshi-convening/fragilityScore :moyoshi-convening/settlementBaseline :moyoshi-convening/mintedAt :moyoshi-convening/isActive])
+    (:invariant "A MeshNode must have consentStatus equal to 'granted' before any kizuna tie can be minted on its behalf.")
+    (:meaning "Participant identity in the human-network mesh"))
 
   (class :moyoshi-convening/MeshNode
     (:extends [:kotoba/Resource])
-    (:implements [:moyoshi-convening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :moyoshi-convening/entityId)
-    (:required [:moyoshi-convening/entityId :moyoshi-convening/nodeLabel :moyoshi-convening/placementZone :moyoshi-convening/tier :moyoshi-convening/isOnline :moyoshi-convening/lastHeartbeat])
-    (:invariant "No live-engine bridge invocation may proceed without explicit operator gating; the bridge is opt-in only.")
-    (:meaning "Explicitly operator-gated live-engine bridge connecting the resident actor to external engines"))
+    (:required [:moyoshi-convening/entityId :moyoshi-convening/displayName :moyoshi-convening/registeredAt :moyoshi-convening/socialCapitalBalance :moyoshi-convening/consentStatus])
+    (:invariant "A ConsentEvidence with isRevoked true must have a non-null revokedAt timestamp.")
+    (:meaning "Content-addressed consent proof artifact"))
+
+  (class :moyoshi-convening/ConsentEvidence
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :moyoshi-convening/entityId)
+    (:required [:moyoshi-convening/entityId :moyoshi-convening/contentAddress :moyoshi-convening/capturedAt :moyoshi-convening/isRevoked :moyoshi-convening/revokedAt :moyoshi-convening/scopeDescription])
+    (:invariant "A SettlementRecord with isFinal true must have a non-null commitDagDigest for auditability.")
+    (:meaning "Social-capital transfer ledger entry"))
+
+  (class :moyoshi-convening/SettlementRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :moyoshi-convening/entityId)
+    (:required [:moyoshi-convening/entityId :moyoshi-convening/settledAmount :moyoshi-convening/settledAt :moyoshi-convening/decayWindowDays :moyoshi-convening/isFinal :moyoshi-convening/commitDagDigest])
+    (:invariant "A Gathering with isConfirmed true must have a non-null scheduledAt timestamp.")
+    (:meaning "Convened social event proposal"))
 
   (class :moyoshi-convening/SocialPost
     (:extends [:kotoba/Resource])
-    (:implements [:moyoshi-convening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :moyoshi-convening/entityId)
-    (:required [:moyoshi-convening/entityId :moyoshi-convening/contentHash :moyoshi-convening/stateMachineState :moyoshi-convening/publishedAt :moyoshi-convening/charterCompliant :moyoshi-convening/engagementOptimized])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A state-machine-governed social post artifact produced by the moyoshi actor, subject to charter constraints."))
+    (:required [:moyoshi-convening/entityId :moyoshi-convening/contentDigest :moyoshi-convening/publishedAt :moyoshi-convening/stateMachinePhase :moyoshi-convening/reachCount :moyoshi-convening/isArchived])
+    (:invariant "A SocialPost with isArchived true must have stateMachinePhase equal to 'archived'.")
+    (:meaning "Content-addressed social communication artifact"))
 
-  (relation :moyoshi-convening/gatheringHasKizunaTie
+  (relation :moyoshi-convening/gatheringHasMeshNode
     (:from :moyoshi-convening/Gathering)
+    (:to :moyoshi-convening/MeshNode)
+    (:foreign-key :moyoshi-convening/entityId))
+
+  (relation :moyoshi-convening/meshNodeHasKizunaTie
+    (:from :moyoshi-convening/MeshNode)
     (:to :moyoshi-convening/KizunaTie)
     (:foreign-key :moyoshi-convening/entityId))
 
-  (relation :moyoshi-convening/kizunaTieHasConsentEvidence
-    (:from :moyoshi-convening/KizunaTie)
+  (relation :moyoshi-convening/meshNodeHasConsentEvidence
+    (:from :moyoshi-convening/MeshNode)
     (:to :moyoshi-convening/ConsentEvidence)
     (:foreign-key :moyoshi-convening/entityId))
 
-  (relation :moyoshi-convening/settlementRecordCoversKizunaTie
-    (:from :moyoshi-convening/SettlementRecord)
-    (:to :moyoshi-convening/KizunaTie)
+  (relation :moyoshi-convening/kizunaTieSettledBy
+    (:from :moyoshi-convening/KizunaTie)
+    (:to :moyoshi-convening/SettlementRecord)
     (:foreign-key :moyoshi-convening/entityId))
 
-  (relation :moyoshi-convening/meshNodeHostsGathering
+  (relation :moyoshi-convening/meshNodePublishedSocialPost
     (:from :moyoshi-convening/MeshNode)
-    (:to :moyoshi-convening/Gathering)
+    (:to :moyoshi-convening/SocialPost)
     (:foreign-key :moyoshi-convening/entityId))
 
-  (relation :moyoshi-convening/socialPostReferencesGathering
-    (:from :moyoshi-convening/SocialPost)
-    (:to :moyoshi-convening/Gathering)
-    (:foreign-key :moyoshi-convening/entityId))
+  (cross-relation :moyoshi-convening/moyoshiConveningToRepositoryAnchor
+    (:from :moyoshi-convening/Gathering)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :moyoshi-convening/repositoryAnchorId))
 
-  (action :moyoshi-convening/propose-gathering
-    (:target :moyoshi-convening/Gathering)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates a new gathering proposal, sealed against engagement-optimization drift and requiring openness and sybil-resistance metadata."))
-
-  (action :moyoshi-convening/mint-kizuna-tie
-    (:target :moyoshi-convening/KizunaTie)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Mints a validated social-capital tie between two participants, requiring consent-bound evidence and fragility-in baseline from kizuna ingest."))
-
-  (action :moyoshi-convening/settle-social-capital
-    (:target :moyoshi-convening/SettlementRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initiates settlement of accumulated social capital within the decay window, producing a content-addressed commit DAG entry."))
-
-  (action :moyoshi-convening/revoke-consent-evidence
-    (:target :moyoshi-convening/ConsentEvidence)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Revokes a previously granted consent evidence artifact, cascading to invalidate associated kizuna ties."))
+  (cross-relation :moyoshi-convening/moyoshiConveningToCanonicalParent
+    (:from :moyoshi-convening/Gathering)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :moyoshi-convening/canonicalTargetId))
 
   (action :moyoshi-convening/register-mesh-node
     (:target :moyoshi-convening/MeshNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new node in the actor mesh with placement zone and tier requirements per the kotoba.app configuration."))
+    (:meaning "Registers a new participant node in the AWAI human-network mesh with initial consent posture and social-capital balance."))
+
+  (action :moyoshi-convening/propose-gathering
+    (:target :moyoshi-convening/Gathering)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new gathering proposal with openness, accessibility, and sybil-resistance metadata for convener review."))
+
+  (action :moyoshi-convening/mint-kizuna-tie
+    (:target :moyoshi-convening/KizunaTie)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mints a validated social-capital tie between two mesh nodes through the kizuna ingest pipeline, computing fragility-in and settlement-baseline."))
+
+  (action :moyoshi-convening/revoke-consent-evidence
+    (:target :moyoshi-convening/ConsentEvidence)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Revokes a previously granted consent evidence record, updating the associated mesh node's consent status."))
+
+  (action :moyoshi-convening/settle-social-capital
+    (:target :moyoshi-convening/SettlementRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes a social-capital settlement between mesh nodes, applying decay-window accounting and producing a content-addressed commit DAG digest."))
 
   (action :moyoshi-convening/publish-social-post
     (:target :moyoshi-convening/SocialPost)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a social post through its state machine to published state, enforcing charter compliance and forbidding engagement optimization."))
+    (:meaning "Publishes a content-addressed social post through the moyoshi actor state machine, tracking reach and lifecycle phase."))
 
 )

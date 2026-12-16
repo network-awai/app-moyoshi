@@ -11,6 +11,24 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeConsentEvidence {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capturedAt: {
+      displayName: 'CapturedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    contentAddress: {
+      displayName: 'ContentAddress';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,29 +53,29 @@ export namespace revokeConsentEvidence {
       nullable: false;
       type: 'string';
     };
-    giverId: {
-      displayName: 'GiverId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    grantedAt: {
-      displayName: 'GrantedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     isRevoked: {
       displayName: 'IsRevoked';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     revokedAt: {
       displayName: 'RevokedAt';
@@ -65,10 +83,10 @@ export namespace revokeConsentEvidence {
       nullable: true;
       type: 'timestamp';
     };
-    scope: {
-      displayName: 'Scope';
+    scopeDescription: {
+      displayName: 'ScopeDescription';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,9 +104,15 @@ export namespace revokeConsentEvidence {
   };
 
   /**
-   * Revokes a previously granted consent evidence artifact, cascading to invalidate associated kizuna ties.
+   * Revokes a previously granted consent evidence record, updating the associated mesh node's consent status.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly contentAddress: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,17 +121,17 @@ export namespace revokeConsentEvidence {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly giverId: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grantedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isRevoked: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly revokedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly scope: ActionParam.PrimitiveType<'string'>;
+    readonly scopeDescription?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace revokeConsentEvidence {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Revokes a previously granted consent evidence artifact, cascading to invalidate associated kizuna ties.
+     * Revokes a previously granted consent evidence record, updating the associated mesh node's consent status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeConsentEvidence.Params,
@@ -132,29 +156,32 @@ export namespace revokeConsentEvidence {
 }
 
 /**
- * Revokes a previously granted consent evidence artifact, cascading to invalidate associated kizuna ties.
+ * Revokes a previously granted consent evidence record, updating the associated mesh node's consent status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
+ * @param {ActionParam.PrimitiveType<"string">} contentAddress
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} giverId
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} grantedAt
- * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
+ * @param {ActionParam.PrimitiveType<"boolean">} isRevoked
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [revokedAt]
- * @param {ActionParam.PrimitiveType<"string">} scope
+ * @param {ActionParam.PrimitiveType<"string">} [scopeDescription]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeConsentEvidence extends ActionDefinition<revokeConsentEvidence.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeConsentEvidence';
-    description: 'Revokes a previously granted consent evidence artifact, cascading to invalidate associated kizuna ties.';
+    description: "Revokes a previously granted consent evidence record, updating the associated mesh node's consent status.";
     displayName: 'Revoke Consent Evidence';
     modifiedEntities: {
       ConsentEvidence: {

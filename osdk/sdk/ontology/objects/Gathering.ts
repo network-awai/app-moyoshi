@@ -1,9 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KizunaTie } from './KizunaTie.js';
 import type { MeshNode } from './MeshNode.js';
-import type { SocialPost } from './SocialPost.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,23 +20,26 @@ import type {
 export namespace Gathering {
   export type PropertyKeys =
     | 'accessibilityNotes'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'heldAt'
-    | 'isSybilResistant'
-    | 'opennessScore'
-    | 'proposedAt'
+    | 'isConfirmed'
+    | 'ontologyVerificationState'
+    | 'opennessLevel'
+    | 'repositoryAnchorId'
+    | 'scheduledAt'
+    | 'sybilResistanceScore'
     | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly kizunaTies: KizunaTie.ObjectSet;
-    readonly meshNode: $SingleLinkAccessor<MeshNode>;
-    readonly socialPost: $SingleLinkAccessor<SocialPost>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly meshNodes: MeshNode.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -46,6 +49,12 @@ export namespace Gathering {
      *   display name: 'AccessibilityNotes'
      */
     readonly accessibilityNotes: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,27 +88,39 @@ export namespace Gathering {
     /**
      *   property status: active
      *
-     *   display name: 'HeldAt'
+     *   display name: 'IsConfirmed'
      */
-    readonly heldAt: $PropType['timestamp'] | undefined;
+    readonly isConfirmed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsSybilResistant'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSybilResistant: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OpennessScore'
+     *   display name: 'OpennessLevel'
      */
-    readonly opennessScore: $PropType['double'] | undefined;
+    readonly opennessLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly proposedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScheduledAt'
+     */
+    readonly scheduledAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SybilResistanceScore'
+     */
+    readonly sybilResistanceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -148,8 +169,8 @@ export interface Gathering extends $ObjectTypeDefinition {
     strictProps: Gathering.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Gathering';
-    description: 'A proposed or held social gathering convened by the moyoshi actor, sealed against engagement-optimization drift.';
-    displayName: 'Gathering (催し)';
+    description: 'A proposed or confirmed social event convened by the moyoshi actor, carrying openness, accessibility, and sybil-resistance metadata.';
+    displayName: 'Gathering';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,15 +178,15 @@ export interface Gathering extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      kizunaTies: $ObjectMetadata.Link<KizunaTie, true>;
-      meshNode: $ObjectMetadata.Link<MeshNode, false>;
-      socialPost: $ObjectMetadata.Link<SocialPost, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      meshNodes: $ObjectMetadata.Link<MeshNode, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,6 +198,12 @@ export interface Gathering extends $ObjectTypeDefinition {
        *   display name: 'AccessibilityNotes'
        */
       accessibilityNotes: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +237,39 @@ export interface Gathering extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HeldAt'
+       *   display name: 'IsConfirmed'
        */
-      heldAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsSybilResistant'
+       *   display name: 'OntologyVerificationState'
        */
-      isSybilResistant: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OpennessScore'
+       *   display name: 'OpennessLevel'
        */
-      opennessScore: $PropertyDef<'double', 'nullable', 'single'>;
+      opennessLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      proposedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScheduledAt'
+       */
+      scheduledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SybilResistanceScore'
+       */
+      sybilResistanceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Gathering } from './Gathering.js';
-import type { ConsentEvidence } from './ConsentEvidence.js';
+import type { MeshNode } from './MeshNode.js';
 import type { SettlementRecord } from './SettlementRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,27 +18,33 @@ import type {
 
 export namespace KizunaTie {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fragilityIndex'
+    | 'fragilityScore'
     | 'governanceStatus'
-    | 'isConsentBound'
-    | 'participantAid'
-    | 'participantBid'
-    | 'settledAt'
-    | 'socialCapitalAmount'
+    | 'isActive'
+    | 'mintedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'settlementBaseline'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly consentEvidences: ConsentEvidence.ObjectSet;
-    readonly gathering: $SingleLinkAccessor<Gathering>;
-    readonly settlementRecord: $SingleLinkAccessor<SettlementRecord>;
+    readonly meshNode: $SingleLinkAccessor<MeshNode>;
+    readonly settlementRecords: SettlementRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,9 +72,9 @@ export namespace KizunaTie {
     /**
      *   property status: active
      *
-     *   display name: 'FragilityIndex'
+     *   display name: 'FragilityScore'
      */
-    readonly fragilityIndex: $PropType['double'] | undefined;
+    readonly fragilityScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -79,33 +84,33 @@ export namespace KizunaTie {
     /**
      *   property status: active
      *
-     *   display name: 'IsConsentBound'
+     *   display name: 'IsActive'
      */
-    readonly isConsentBound: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParticipantAid'
+     *   display name: 'MintedAt'
      */
-    readonly participantAid: $PropType['string'] | undefined;
+    readonly mintedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParticipantBid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly participantBid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SettledAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly settledAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SocialCapitalAmount'
+     *   display name: 'SettlementBaseline'
      */
-    readonly socialCapitalAmount: $PropType['double'] | undefined;
+    readonly settlementBaseline: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -148,8 +153,8 @@ export interface KizunaTie extends $ObjectTypeDefinition {
     strictProps: KizunaTie.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KizunaTie';
-    description: 'A validated social-capital tie between two participants, denominated in consent-bound evidence minted by the moyoshi actor.';
-    displayName: 'Kizuna Tie (絆)';
+    description: 'A validated social-capital bond between mesh nodes, minted through the kizuna ingest pipeline with fragility-in and settlement-baseline semantics.';
+    displayName: 'Kizuna Tie';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,20 +162,25 @@ export interface KizunaTie extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      consentEvidences: $ObjectMetadata.Link<ConsentEvidence, true>;
-      gathering: $ObjectMetadata.Link<Gathering, false>;
-      settlementRecord: $ObjectMetadata.Link<SettlementRecord, false>;
+      meshNode: $ObjectMetadata.Link<MeshNode, false>;
+      settlementRecords: $ObjectMetadata.Link<SettlementRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,9 +208,9 @@ export interface KizunaTie extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FragilityIndex'
+       *   display name: 'FragilityScore'
        */
-      fragilityIndex: $PropertyDef<'double', 'nullable', 'single'>;
+      fragilityScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,33 +220,33 @@ export interface KizunaTie extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsConsentBound'
+       *   display name: 'IsActive'
        */
-      isConsentBound: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParticipantAid'
+       *   display name: 'MintedAt'
        */
-      participantAid: $PropertyDef<'string', 'nullable', 'single'>;
+      mintedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParticipantBid'
+       *   display name: 'OntologyVerificationState'
        */
-      participantBid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SettledAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      settledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SocialCapitalAmount'
+       *   display name: 'SettlementBaseline'
        */
-      socialCapitalAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      settlementBaseline: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

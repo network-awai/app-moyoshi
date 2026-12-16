@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace settleSocialCapital {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    commitDagHash: {
-      displayName: 'CommitDagHash';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    commitDagDigest: {
+      displayName: 'CommitDagDigest';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,17 +29,11 @@ export namespace settleSocialCapital {
       nullable: false;
       type: 'timestamp';
     };
-    decayWindowEnd: {
-      displayName: 'DecayWindowEnd';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    decayWindowStart: {
-      displayName: 'DecayWindowStart';
+    decayWindowDays: {
+      displayName: 'DecayWindowDays';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,17 +59,35 @@ export namespace settleSocialCapital {
       nullable: false;
       type: 'string';
     };
-    isFinalized: {
-      displayName: 'IsFinalized';
+    isFinal: {
+      displayName: 'IsFinal';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    settledCapital: {
-      displayName: 'SettledCapital';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    settledAmount: {
+      displayName: 'SettledAmount';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    settledAt: {
+      displayName: 'SettledAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +104,16 @@ export namespace settleSocialCapital {
   };
 
   /**
-   * Initiates settlement of accumulated social capital within the decay window, producing a content-addressed commit DAG entry.
+   * Executes a social-capital settlement between mesh nodes, applying decay-window accounting and producing a content-addressed commit DAG digest.
    */
   export interface Params {
-    readonly commitDagHash: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly commitDagDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decayWindowEnd?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly decayWindowStart: ActionParam.PrimitiveType<'timestamp'>;
+    readonly decayWindowDays: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +123,15 @@ export namespace settleSocialCapital {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFinalized?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isFinal?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly settledCapital: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly settledAmount: ActionParam.PrimitiveType<'double'>;
+
+    readonly settledAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace settleSocialCapital {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates settlement of accumulated social capital within the decay window, producing a content-addressed commit DAG entry.
+     * Executes a social-capital settlement between mesh nodes, applying decay-window accounting and producing a content-addressed commit DAG digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: settleSocialCapital.Params,
@@ -132,29 +156,32 @@ export namespace settleSocialCapital {
 }
 
 /**
- * Initiates settlement of accumulated social capital within the decay window, producing a content-addressed commit DAG entry.
+ * Executes a social-capital settlement between mesh nodes, applying decay-window accounting and producing a content-addressed commit DAG digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} commitDagHash
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [commitDagDigest]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [decayWindowEnd]
- * @param {ActionParam.PrimitiveType<"timestamp">} decayWindowStart
+ * @param {ActionParam.PrimitiveType<"integer">} decayWindowDays
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isFinalized]
- * @param {ActionParam.PrimitiveType<"double">} settledCapital
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFinal]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} settledAmount
+ * @param {ActionParam.PrimitiveType<"timestamp">} settledAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface settleSocialCapital extends ActionDefinition<settleSocialCapital.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'settleSocialCapital';
-    description: 'Initiates settlement of accumulated social capital within the decay window, producing a content-addressed commit DAG entry.';
+    description: 'Executes a social-capital settlement between mesh nodes, applying decay-window accounting and producing a content-addressed commit DAG digest.';
     displayName: 'Settle Social Capital';
     modifiedEntities: {
       SettlementRecord: {

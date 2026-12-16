@@ -17,6 +17,12 @@ export namespace proposeGathering {
       nullable: true;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,29 +53,41 @@ export namespace proposeGathering {
       nullable: false;
       type: 'string';
     };
-    heldAt: {
-      displayName: 'HeldAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    isSybilResistant: {
-      displayName: 'IsSybilResistant';
+    isConfirmed: {
+      displayName: 'IsConfirmed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    opennessScore: {
-      displayName: 'OpennessScore';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
-    proposedAt: {
-      displayName: 'ProposedAt';
+    opennessLevel: {
+      displayName: 'OpennessLevel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    scheduledAt: {
+      displayName: 'ScheduledAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    sybilResistanceScore: {
+      displayName: 'SybilResistanceScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     title: {
       displayName: 'Title';
@@ -92,10 +110,12 @@ export namespace proposeGathering {
   };
 
   /**
-   * Creates a new gathering proposal, sealed against engagement-optimization drift and requiring openness and sybil-resistance metadata.
+   * Creates a new gathering proposal with openness, accessibility, and sybil-resistance metadata for convener review.
    */
   export interface Params {
     readonly accessibilityNotes?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,13 +127,17 @@ export namespace proposeGathering {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly heldAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isSybilResistant?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly opennessScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly opennessLevel: ActionParam.PrimitiveType<'string'>;
 
-    readonly proposedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly scheduledAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly sybilResistanceScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly title: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +149,7 @@ export namespace proposeGathering {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new gathering proposal, sealed against engagement-optimization drift and requiring openness and sybil-resistance metadata.
+     * Creates a new gathering proposal with openness, accessibility, and sybil-resistance metadata for convener review.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: proposeGathering.Params,
@@ -140,22 +164,25 @@ export namespace proposeGathering {
 }
 
 /**
- * Creates a new gathering proposal, sealed against engagement-optimization drift and requiring openness and sybil-resistance metadata.
+ * Creates a new gathering proposal with openness, accessibility, and sybil-resistance metadata for convener review.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [accessibilityNotes]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} heldAt
- * @param {ActionParam.PrimitiveType<"boolean">} [isSybilResistant]
- * @param {ActionParam.PrimitiveType<"double">} [opennessScore]
- * @param {ActionParam.PrimitiveType<"timestamp">} proposedAt
+ * @param {ActionParam.PrimitiveType<"boolean">} [isConfirmed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} opennessLevel
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} scheduledAt
+ * @param {ActionParam.PrimitiveType<"double">} [sybilResistanceScore]
  * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +190,7 @@ export namespace proposeGathering {
 export interface proposeGathering extends ActionDefinition<proposeGathering.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'proposeGathering';
-    description: 'Creates a new gathering proposal, sealed against engagement-optimization drift and requiring openness and sybil-resistance metadata.';
+    description: 'Creates a new gathering proposal with openness, accessibility, and sybil-resistance metadata for convener review.';
     displayName: 'Propose Gathering';
     modifiedEntities: {
       Gathering: {

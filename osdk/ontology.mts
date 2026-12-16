@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,75 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-moyoshi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objGathering = defineObject({
   apiName: "Gathering",
-  displayName: "Gathering (催し)",
-  pluralDisplayName: "Gathering (催し)s",
-  description: "A proposed or held social gathering convened by the moyoshi actor, sealed against engagement-optimization drift.",
+  displayName: "Gathering",
+  pluralDisplayName: "Gatherings",
+  description: "A proposed or confirmed social event convened by the moyoshi actor, carrying openness, accessibility, and sybil-resistance metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     title: str(),
-    proposedAt: ts(),
-    heldAt: ts(),
-    opennessScore: dbl(),
-    isSybilResistant: bool(),
+    scheduledAt: ts(),
+    opennessLevel: str(),
     accessibilityNotes: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sybilResistanceScore: dbl(),
+    isConfirmed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,72 +154,25 @@ export const objGathering = defineObject({
 
 export const objKizunaTie = defineObject({
   apiName: "KizunaTie",
-  displayName: "Kizuna Tie (絆)",
-  pluralDisplayName: "Kizuna Tie (絆)s",
-  description: "A validated social-capital tie between two participants, denominated in consent-bound evidence minted by the moyoshi actor.",
+  displayName: "Kizuna Tie",
+  pluralDisplayName: "Kizuna Ties",
+  description: "A validated social-capital bond between mesh nodes, minted through the kizuna ingest pipeline with fragility-in and settlement-baseline semantics.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    participantAid: str(),
-    participantBid: str(),
-    socialCapitalAmount: dbl(),
-    fragilityIndex: dbl(),
-    settledAt: ts(),
-    isConsentBound: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSettlementRecord = defineObject({
-  apiName: "SettlementRecord",
-  displayName: "Settlement Record (精算)",
-  pluralDisplayName: "Settlement Record (精算)s",
-  description: "An immutable record of social-capital settlement within the decay window, forming part of the content-addressed commit DAG.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    commitDagHash: str(),
-    settledCapital: dbl(),
-    decayWindowStart: ts(),
-    decayWindowEnd: ts(),
-    isFinalized: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objConsentEvidence = defineObject({
-  apiName: "ConsentEvidence",
-  displayName: "Consent Evidence (同意)",
-  pluralDisplayName: "Consent Evidence (同意)s",
-  description: "A consent-bound evidence artifact minted by moyoshi, gating social-capital minting and tie validation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    giverId: str(),
-    grantedAt: ts(),
-    scope: str(),
-    isRevoked: bool(),
-    revokedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    fragilityScore: dbl(),
+    settlementBaseline: dbl(),
+    mintedAt: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,23 +180,79 @@ export const objConsentEvidence = defineObject({
 
 export const objMeshNode = defineObject({
   apiName: "MeshNode",
-  displayName: "Mesh Node (網)",
-  pluralDisplayName: "Mesh Node (網)s",
-  description: "A node in the actor mesh representing a connected service or participant endpoint, managed via the mesh method.",
+  displayName: "Mesh Node",
+  pluralDisplayName: "Mesh Nodes",
+  description: "A registered participant node in the AWAI human-network mesh, tracked for identity, consent posture, and social-capital balance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    nodeLabel: str(),
-    placementZone: str(),
-    tier: str(),
-    isOnline: bool(),
-    lastHeartbeat: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    displayName: str(),
+    registeredAt: ts(),
+    socialCapitalBalance: dbl(),
+    consentStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objConsentEvidence = defineObject({
+  apiName: "ConsentEvidence",
+  displayName: "Consent Evidence",
+  pluralDisplayName: "Consent Evidences",
+  description: "A content-addressed record of consent evidence bound to a mesh node and a specific action or gathering participation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    contentAddress: str(),
+    capturedAt: ts(),
+    isRevoked: bool(),
+    revokedAt: ts(),
+    scopeDescription: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSettlementRecord = defineObject({
+  apiName: "SettlementRecord",
+  displayName: "Settlement Record",
+  pluralDisplayName: "Settlement Records",
+  description: "A record of social-capital settlement between mesh nodes, including decay-window accounting and validated tie contributions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    settledAmount: dbl(),
+    settledAt: ts(),
+    decayWindowDays: int(),
+    isFinal: bool(),
+    commitDagDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,41 +260,44 @@ export const objMeshNode = defineObject({
 
 export const objSocialPost = defineObject({
   apiName: "SocialPost",
-  displayName: "Social Post (社交)",
-  pluralDisplayName: "Social Post (社交)s",
-  description: "A state-machine-governed social post artifact produced by the moyoshi actor, subject to charter constraints.",
+  displayName: "Social Post",
+  pluralDisplayName: "Social Posts",
+  description: "A content-addressed social post published through the moyoshi actor, tracked through its state machine for lifecycle governance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    contentHash: str(),
-    stateMachineState: str(),
+    contentDigest: str(),
     publishedAt: ts(),
-    charterCompliant: bool(),
-    engagementOptimized: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    stateMachinePhase: str(),
+    reachCount: int(),
+    isArchived: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkGatheringHasKizunaTie = defineLink({
-  apiName: "gatheringHasKizunaTie",
+export const linkGatheringHasMeshNode = defineLink({
+  apiName: "gatheringHasMeshNode",
   one: {
     object: objGathering,
     metadata: {
-      apiName: "kizunaTies",
-      displayName: "kizunaTies",
-      pluralDisplayName: "kizunaTies",
+      apiName: "meshNodes",
+      displayName: "meshNodes",
+      pluralDisplayName: "meshNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKizunaTie,
+    object: objMeshNode,
     metadata: {
       apiName: "gathering",
       displayName: "gathering",
@@ -249,33 +308,10 @@ export const linkGatheringHasKizunaTie = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkKizunaTieHasConsentEvidence = defineLink({
-  apiName: "kizunaTieHasConsentEvidence",
+export const linkMeshNodeHasKizunaTie = defineLink({
+  apiName: "meshNodeHasKizunaTie",
   one: {
-    object: objKizunaTie,
-    metadata: {
-      apiName: "consentEvidences",
-      displayName: "consentEvidences",
-      pluralDisplayName: "consentEvidences",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objConsentEvidence,
-    metadata: {
-      apiName: "kizunaTie",
-      displayName: "kizunaTie",
-      pluralDisplayName: "kizunaTie",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSettlementRecordCoversKizunaTie = defineLink({
-  apiName: "settlementRecordCoversKizunaTie",
-  one: {
-    object: objSettlementRecord,
+    object: objMeshNode,
     metadata: {
       apiName: "kizunaTies",
       displayName: "kizunaTies",
@@ -286,28 +322,28 @@ export const linkSettlementRecordCoversKizunaTie = defineLink({
   toMany: {
     object: objKizunaTie,
     metadata: {
-      apiName: "settlementRecord",
-      displayName: "settlementRecord",
-      pluralDisplayName: "settlementRecord",
+      apiName: "meshNode",
+      displayName: "meshNode",
+      pluralDisplayName: "meshNode",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMeshNodeHostsGathering = defineLink({
-  apiName: "meshNodeHostsGathering",
+export const linkMeshNodeHasConsentEvidence = defineLink({
+  apiName: "meshNodeHasConsentEvidence",
   one: {
     object: objMeshNode,
     metadata: {
-      apiName: "gatherings",
-      displayName: "gatherings",
-      pluralDisplayName: "gatherings",
+      apiName: "consentEvidences",
+      displayName: "consentEvidences",
+      pluralDisplayName: "consentEvidences",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGathering,
+    object: objConsentEvidence,
     metadata: {
       apiName: "meshNode",
       displayName: "meshNode",
@@ -318,40 +354,128 @@ export const linkMeshNodeHostsGathering = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSocialPostReferencesGathering = defineLink({
-  apiName: "socialPostReferencesGathering",
+export const linkKizunaTieSettledBy = defineLink({
+  apiName: "kizunaTieSettledBy",
   one: {
-    object: objSocialPost,
+    object: objKizunaTie,
     metadata: {
-      apiName: "gatherings",
-      displayName: "gatherings",
-      pluralDisplayName: "gatherings",
+      apiName: "settlementRecords",
+      displayName: "settlementRecords",
+      pluralDisplayName: "settlementRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGathering,
+    object: objSettlementRecord,
     metadata: {
-      apiName: "socialPost",
-      displayName: "socialPost",
-      pluralDisplayName: "socialPost",
+      apiName: "kizunaTie",
+      displayName: "kizunaTie",
+      pluralDisplayName: "kizunaTie",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkMeshNodePublishedSocialPost = defineLink({
+  apiName: "meshNodePublishedSocialPost",
+  one: {
+    object: objMeshNode,
+    metadata: {
+      apiName: "socialPosts",
+      displayName: "socialPosts",
+      pluralDisplayName: "socialPosts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSocialPost,
+    metadata: {
+      apiName: "meshNode",
+      displayName: "meshNode",
+      pluralDisplayName: "meshNode",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "moyoshiConveningToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "moyoshiConveningGovernedRecords",
+      displayName: "moyoshiConveningGovernedRecords",
+      pluralDisplayName: "moyoshiConveningGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGathering,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "moyoshiConveningToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "moyoshiConveningDomainItems",
+      displayName: "moyoshiConveningDomainItems",
+      pluralDisplayName: "moyoshiConveningDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGathering,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterMeshNode = defineCreateObjectAction({
+  objectType: objMeshNode,
+  apiName: "register-mesh-node",
+  displayName: "Register Mesh Node",
+  description: "Registers a new participant node in the AWAI human-network mesh with initial consent posture and social-capital balance.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    displayName: reqStr(),
+    registeredAt: reqTs(),
+    socialCapitalBalance: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionProposeGathering = defineCreateObjectAction({
   objectType: objGathering,
   apiName: "propose-gathering",
   displayName: "Propose Gathering",
-  description: "Creates a new gathering proposal, sealed against engagement-optimization drift and requiring openness and sybil-resistance metadata.",
+  description: "Creates a new gathering proposal with openness, accessibility, and sybil-resistance metadata for convener review.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     title: reqStr(),
-    proposedAt: reqTs(),
-    heldAt: reqTs(),
+    scheduledAt: reqTs(),
+    opennessLevel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,32 +488,13 @@ export const actionMintKizunaTie = defineCreateObjectAction({
   objectType: objKizunaTie,
   apiName: "mint-kizuna-tie",
   displayName: "Mint Kizuna Tie",
-  description: "Mints a validated social-capital tie between two participants, requiring consent-bound evidence and fragility-in baseline from kizuna ingest.",
+  description: "Mints a validated social-capital tie between two mesh nodes through the kizuna ingest pipeline, computing fragility-in and settlement-baseline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    participantAid: reqStr(),
-    participantBid: reqStr(),
-    socialCapitalAmount: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSettleSocialCapital = defineCreateObjectAction({
-  objectType: objSettlementRecord,
-  apiName: "settle-social-capital",
-  displayName: "Settle Social Capital",
-  description: "Initiates settlement of accumulated social capital within the decay window, producing a content-addressed commit DAG entry.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    commitDagHash: reqStr(),
-    settledCapital: reqDbl(),
-    decayWindowStart: reqTs(),
+    fragilityScore: reqDbl(),
+    settlementBaseline: reqDbl(),
+    mintedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -402,13 +507,13 @@ export const actionRevokeConsentEvidence = defineCreateObjectAction({
   objectType: objConsentEvidence,
   apiName: "revoke-consent-evidence",
   displayName: "Revoke Consent Evidence",
-  description: "Revokes a previously granted consent evidence artifact, cascading to invalidate associated kizuna ties.",
+  description: "Revokes a previously granted consent evidence record, updating the associated mesh node's consent status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    giverId: reqStr(),
-    grantedAt: reqTs(),
-    scope: reqStr(),
+    contentAddress: reqStr(),
+    capturedAt: reqTs(),
+    isRevoked: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,17 +522,17 @@ export const actionRevokeConsentEvidence = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterMeshNode = defineCreateObjectAction({
-  objectType: objMeshNode,
-  apiName: "register-mesh-node",
-  displayName: "Register Mesh Node",
-  description: "Registers a new node in the actor mesh with placement zone and tier requirements per the kotoba.app configuration.",
+export const actionSettleSocialCapital = defineCreateObjectAction({
+  objectType: objSettlementRecord,
+  apiName: "settle-social-capital",
+  displayName: "Settle Social Capital",
+  description: "Executes a social-capital settlement between mesh nodes, applying decay-window accounting and producing a content-addressed commit DAG digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    nodeLabel: reqStr(),
-    placementZone: reqStr(),
-    tier: reqStr(),
+    settledAmount: reqDbl(),
+    settledAt: reqTs(),
+    decayWindowDays: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -440,13 +545,13 @@ export const actionPublishSocialPost = defineCreateObjectAction({
   objectType: objSocialPost,
   apiName: "publish-social-post",
   displayName: "Publish Social Post",
-  description: "Transitions a social post through its state machine to published state, enforcing charter compliance and forbidding engagement optimization.",
+  description: "Publishes a content-addressed social post through the moyoshi actor state machine, tracking reach and lifecycle phase.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    contentHash: reqStr(),
-    stateMachineState: reqStr(),
+    contentDigest: reqStr(),
     publishedAt: reqTs(),
+    stateMachinePhase: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
